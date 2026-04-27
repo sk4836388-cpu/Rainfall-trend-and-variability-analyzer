@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rainfall Trend and Variability Analyzer</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&family=Orbitron:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+    --bg1:#0f2027;
+    --bg2:#1e3a8a;
+    --accent1:#38bdf8;
+    --accent2:#22c55e;
+    --card:rgba(255,255,255,0.07);
+    --text:#f1f5f9;
+}
+
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:var(--text);
+}
+
+.top-bar{
+    text-align:center;
+    padding:8px;
+    background:rgba(0,0,0,0.5);
+}
+
+nav{
+    display:flex;
+    justify-content:center;
+    gap:30px;
+    padding:14px;
+    background:rgba(0,0,0,0.6);
+}
+
+section{
+    padding:25px 20px;
+}
+
+.container{
+    width:90%;
+    margin:auto;
+}
+
+.card{
+    background:var(--card);
+    border-radius:12px;
+    padding:18px;
+    margin-bottom:6px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:15px;
+}
+
+.chart-box{
+    height:200px;
+}
+
+canvas{
+    width:100% !important;
+    height:100% !important;
+}
+
+input{
+    padding:8px;
+    margin:5px;
+    border:none;
+    border-radius:6px;
+    width:90%;
+}
+
+button{
+    background:linear-gradient(45deg,var(--accent1),var(--accent2));
+    border:none;
+    padding:10px;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+h1,h2{
+    font-family:'Orbitron',sans-serif;
+}
+
+footer{
+    text-align:center;
+    padding:10px;
+    background:rgba(0,0,0,0.5);
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-bar">
+<b>Founders:</b> Harshit Kumar | Emmanuel Jose | Suraj Kumar
+</div>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#tool">Analysis</a>
+<a href="#about">About</a>
+</nav>
+
+<section id="home">
+<div class="container">
+<h1>Rainfall Trend Analyzer</h1>
+<p>Climate Variability & Seasonal Analysis Tool</p>
+</div>
+</section>
+
+<section id="tool">
+<div class="container">
+
+<div class="card">
+<h2>Rainfall Analysis Tool</h2>
+
+<input type="number" id="year1" placeholder="Year 1 Rainfall (mm)">
+<input type="number" id="year2" placeholder="Year 2 Rainfall (mm)">
+<input type="number" id="year3" placeholder="Year 3 Rainfall (mm)">
+
+<button onclick="analyze()">Analyze Trend</button>
+
+<h3 id="result"></h3>
+<h4 id="trend"></h4>
+</div>
+
+<div class="card grid">
+<div class="chart-box"><canvas id="barChart"></canvas></div>
+<div class="chart-box"><canvas id="lineChart"></canvas></div>
+<div class="chart-box"><canvas id="pieChart"></canvas></div>
+</div>
+
+<div class="card">
+<h2>Insights</h2>
+<p id="insightText"></p>
+</div>
+
+</div>
+</section>
+
+<section id="about">
+<div class="container">
+
+<div class="card">
+<h2>Objective</h2>
+<p>
+Analyze rainfall trends and variability patterns to understand climate changes.
+</p>
+</div>
+
+<div class="card">
+<h2>Workflow</h2>
+<ul>
+<li>Import rainfall data from datasets</li>
+<li>Perform trend analysis</li>
+<li>Visualize seasonal variability</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>Tools Used</h2>
+<ul>
+<li>Python</li>
+<li>Pandas</li>
+<li>Matplotlib</li>
+</ul>
+</div>
+
+</div>
+</section>
+
+<footer>
+<p>© 2026 Rainfall Analyzer</p>
+</footer>
+
+<script>
+let barChart,lineChart,pieChart;
+
+function analyze(){
+let y1=parseFloat(document.getElementById("year1").value);
+let y2=parseFloat(document.getElementById("year2").value);
+let y3=parseFloat(document.getElementById("year3").value);
+
+if(isNaN(y1)||isNaN(y2)||isNaN(y3)) return;
+
+let avg=(y1+y2+y3)/3;
+
+let trendText="";
+if(y3>y1) trendText="Increasing Rainfall Trend";
+else if(y3<y1) trendText="Decreasing Rainfall Trend";
+else trendText="Stable Trend";
+
+document.getElementById("result").innerText="Average Rainfall = "+avg.toFixed(2)+" mm";
+document.getElementById("trend").innerText=trendText;
+
+document.getElementById("insightText").innerText=
+trendText+" indicates climate variability. Monitoring rainfall helps in water resource planning.";
+
+if(barChart) barChart.destroy();
+if(lineChart) lineChart.destroy();
+if(pieChart) pieChart.destroy();
+
+barChart=new Chart(document.getElementById("barChart"),{
+type:'bar',
+data:{labels:['Year1','Year2','Year3'],datasets:[{data:[y1,y2,y3],backgroundColor:['#38bdf8','#22c55e','#facc15']}]},
+options:{responsive:true,maintainAspectRatio:false}
+});
+
+lineChart=new Chart(document.getElementById("lineChart"),{
+type:'line',
+data:{labels:['Year1','Year2','Year3'],datasets:[{data:[y1,y2,y3],borderColor:'#38bdf8'}]},
+options:{responsive:true,maintainAspectRatio:false}
+});
+
+pieChart=new Chart(document.getElementById("pieChart"),{
+type:'pie',
+data:{labels:['Y1','Y2','Y3'],datasets:[{data:[y1,y2,y3],backgroundColor:['#22c55e','#38bdf8','#facc15']}]},
+options:{responsive:true,maintainAspectRatio:false}
+});
+}
+</script>
+
+</body>
+</html>
